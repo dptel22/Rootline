@@ -27,7 +27,8 @@ COPY --from=builder /app/tsconfig.json ./
 COPY --from=builder /app/server.ts ./
 COPY --from=builder /app/server ./server
 COPY --from=builder /app/frontend/dist ./frontend/dist
-COPY --from=builder /app/frontend/src/api ./frontend/src/api\nCOPY --from=builder /app/frontend/src/lib ./frontend/src/lib
+COPY --from=builder /app/frontend/src/api ./frontend/src/api
+COPY --from=builder /app/frontend/src/lib ./frontend/src/lib
 COPY --from=builder /app/backend/datasets ./backend/datasets
 COPY --from=builder /app/artifacts ./artifacts
 
