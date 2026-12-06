@@ -547,11 +547,19 @@ export async function runSevenToolCopilotAsync(opts: {
     summary: `Checked ${baseDeterministic.citations.length} plant operating manual reference(s) for ${manifest.factory_name}.`,
   });
 
+  const foilIsRootCause = report.root_causes.some(
+    (rc) => rc.asset_id === report.correlation_foil.top_correlated_asset
+  );
+  const foilDescriptor =
+    !foilIsRootCause && report.correlation_foil.causal_relief_delta < 0.5
+      ? "passive alarm"
+      : "top correlated lever";
+
   toolTraces.push({
     tool_name: "simulate_counterfactual",
     status: "VERIFIED",
     latency_ms: 0.9,
-    summary: `Verified safe operating limits (${liveRisk.toFixed(1)}% current -> ${(report.joint_predicted_risk * 100).toFixed(1)}% projected after fix; passive alarm ${report.correlation_foil.top_correlated_label} gives ${(report.correlation_foil.causal_relief_delta * 100).toFixed(1)}% relief).`,
+    summary: `Verified safe operating limits (${liveRisk.toFixed(1)}% current -> ${(report.joint_predicted_risk * 100).toFixed(1)}% projected after fix; ${foilDescriptor} ${report.correlation_foil.top_correlated_label} gives ${(report.correlation_foil.causal_relief_delta * 100).toFixed(1)}% relief).`,
   });
 
   // Build finite catalog of verified executable actions (only surfaced when relevant to the operator's question!)

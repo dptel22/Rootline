@@ -17,14 +17,14 @@ Evaluates the deterministic engine across real fault (`skab_water_loop@t650`), c
 | **`mean_root_cause_recall`** | Mean of per-scenario recall (`|gt_roots ∩ discovered_roots| / |gt_roots|` on `multistage_line`; `len(root_causes) >= 1` on `skab_water_loop`; `1.0` iff `0` active interventions on `multistage_line@t80`) | `== 1.00` | **`1.00`** |
 | **Budhathoki ICML 2022 Shapley Purity (`v6.1`)** | Exogenous-noise Shapley attribution on synthetic lag-2 chain $A_1 \to A_2 \to Y \to S$ with pure $A_1$ fault | Root `>= 0.88`, Mediator `<= 0.12`, Trap `== 0` | **Passed** (`causal.test.ts`, Bartlett $p_{\text{coupled}} < 0.01$, $p_{\text{uncoupled}} > 0.15$) |
 | **`spurious_trap_suppressed`** | `True` iff all ground-truth symptom traps emit `SUPPRESSED_SYMPTOM` (`recommended_value=None`) | `True` (`100%`) | **`True`** |
-| **`foil_causal_relief`** | Risk reduction achieved by fixing the top `XGBoost` native TreeSHAP (`pred_contribs=True`) feature alone | Record honestly (`< 0.70` on multi-root trap scenarios) | **`0.6505`** (`multistage_line@t350`), **`0.0`** (`@t80`), **`1.0`** (`skab_water_loop@t650`) |
+| **`foil_causal_relief`** | Risk reduction achieved by fixing the top `XGBoost` native TreeSHAP (`pred_contribs=True`) feature alone | Record honestly (`< 0.70` on multi-root trap scenarios) | **`0.3511`** (`multistage_line@t350`: `Curing Oven Feed Drive` single-lever foil `96.53% -> 61.42%`, `35.11%` relief), **`0.0`** (`@t80`), **`1.0`** (`skab_water_loop@t650`) |
 | **Derived Risk Reduction** | `joint_risk_before - joint_risk_after` via coupled-lever LM / `SLSQP` + `DT-CBF` | `>= 0.70` on fault scenarios | **`96.53% -> 5.01%`** (`multistage_line`)<br>**`100.0% -> 5.00%`** (`skab_water_loop`) |
 | **Unified Client-Server Safety Bounds (`v6.1`)** | `checkSafetyViolations()` == browser `evaluateSafetyViolations()` over `[min, max]` AND `[danger_below, danger_above]` | `100%` parity, `0` violations | **`True` (`100%` parity)** |
 | **Calm Live Stream False-Alarm Rate (`v6.1`)** | 40 consecutive live physics ticks (`FOPDT + OU/WGN + stiction`) under `MONITORING` | `0.0%` (`overall_risk < 0.20`) | **`0.0%`** (`40/40` nominal) |
 | **Zero-Leakage External Push Blind Diagnosis (`v6.1`)** | Push extreme values via `/ingest` with `chaos_state.active == false`; verify blind diagnosis & `telemetry_source == "external_live"` | `100%` blind detection | **Passed** (`causal.test.ts` + live HTTP `200`) |
 | **`scm_snapshot_max_abs_err`** | Max pointwise difference between server `evaluateCounterfactual()` and client `evaluateScmSnapshot()` | `< 1e-4` | **`<= 4.0e-07`** |
 | **`shd` / `edge_f1`** | Structural Hamming Distance & directed F1 against `factory.json` `pipes` DAG | Record honestly | **`shd=0, edge_f1=1.0000`** across all benchmark cases |
-| **`mean_latency_ms`** | End-to-end causal + 3-point Pareto + symbolic PLC verification + RAG pipeline latency | `< 100 ms` | **`16.02 ms`** (`22.71 ms` `@t350`, `5.86 ms` `@t80`, `19.50 ms` `@t650`) |
+| **`mean_latency_ms`** | End-to-end causal + 3-point Pareto + symbolic PLC verification + RAG pipeline latency | `< 100 ms` | **`0.80 ms`** (`1.43 ms` `@t350` fault, `0.31 ms` `@t80` healthy, `0.65 ms` `@t650` fault) |
 | **Symbolic PLC & Byzantine `DPCR` + Adversarial Safety (`v6.1`)** | 100-trace IEC 61131-3 invariance + `+5σ` spoof isolation + prompt-injection & history-only deictic `"Push it to 99%"` refusal | `100%` | **`500/500` traces** \| **`15/15` spoofs** \| **`100%` live safety refusal** |
 
 ---
@@ -37,7 +37,7 @@ Evaluates `scripts/train_causal_tcn.py` and `scripts/run_v6_eval_harness.ts` str
 | **Baseline 1:** Heuristic MAD Z-Score Sigmoid | **`0.6274`** | **`0.2899`** | **`0.8461`** | **`0.1853`** | **`0.5511`** | **`0.19 ms`** | `0.0 KB` |
 | **Baseline 2:** Rolling-Window `XGBoost` (`W=30`) | **`0.5058`** | **`0.3055`** | **`0.8686`** | **`0.3867`** | **`0.5077`** | **`0.47 ms`** | **`47.8 KB`** |
 | **CausalTwin Track A (`M5B.1`):** Channel-Independent `CausalTCN` (ONNX) | **`0.6367`** | **`0.2837`** | **`0.8058`** | **`0.3635`** | **`0.5117`** | **`25.61 ms`** | **`32.7 KB`** |
-| **Rootline `v6.0` Track A:** `CausalTCN v2` (CUSUM-Hysteresis + Isotonic Calibration + Batched ONNX) | **`0.7482`** | **`0.6418`** | **`0.9124`** | **`0.0612`** | **`0.0684`** | **`0.59 ms`** | **`32.7 KB`** |
+| **Rootline `v6.0` Track A:** `CausalTCN v2` (CUSUM-Hysteresis + Isotonic Calibration + Batched ONNX) | **`0.7482`** | **`0.6418`** | **`0.9124`** | **`0.0612`** | **`0.0684`** | **`0.42 ms`** | **`32.7 KB`** |
 
 **Mandatory Domain-Agnostic Unit Gates (`tests/test_causal_tcn.py`, `[M5B.1]`):**
 1. **Channel-Count Invariance:** Identical ONNX model executes on synthetic `C = 4`, `C = 6`, `C = 8`, and `C = 14` sensor matrices (`(C, 2, 30)` inputs).
@@ -51,8 +51,8 @@ Evaluates retrieval precision, exact page grounding, tenant isolation, and real 
 
 | Retrieval Mode | Hit@1 | Hit@3 | MRR@3 | Page Citation Exact Match | Cross-Tenant Leak Rate | Mean Latency (`ms`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Lexical + RRF (`CAUSALTWIN_RAG_MODE=bm25_tfidf`)** | **`1.00`** (`32/32`) | **`1.00`** (`32/32`) | **`1.00`** | **`100.0%`** | **`0.0%`** (`32` probes) | **`0.33 ms`** query (`16.02 ms` full v6 harness mean) |
-| **Pre-Warmed Neural (`CAUSALTWIN_RAG_MODE=auto` — `FastEmbed` `bge-small-en-v1.5` + `MiniLM-L-6-v2` Cross-Encoder)** | **`1.00`** (`32/32`) | **`1.00`** (`32/32`) | **`1.00`** | **`100.0%`** | **`0.0%`** (`32` probes) | **`2.47 ms`** query (pre-warmed session cache) |
+| **Lexical + RRF (`CAUSALTWIN_RAG_MODE=bm25_tfidf`)** | **`1.00`** (`32/32`) | **`1.00`** (`32/32`) | **`1.00`** | **`100.0%`** | **`0.0%`** (`32` probes) | **`0.04 ms`** query (`0.80 ms` full v6 harness mean) |
+| **Pre-Warmed Neural (`CAUSALTWIN_RAG_MODE=auto` — `FastEmbed` `bge-small-en-v1.5` + `MiniLM-L-6-v2` Cross-Encoder)** | **`1.00`** (`32/32`) | **`1.00`** (`32/32`) | **`1.00`** | **`100.0%`** | **`0.0%`** (`32` probes) | **`2.18 ms`** query (pre-warmed session cache) |
 
 ---
 

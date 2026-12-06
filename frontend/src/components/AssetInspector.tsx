@@ -11,6 +11,7 @@ import {
   formatDeviationStatus,
   formatDomainLabel,
   humanizeEngineeringCopy,
+  humanizeSopDocName,
   stripMarkdownFormatting,
 } from "../lib/humanLabels";
 import { evaluateSafetyViolations } from "../lib/scmEvaluator";
@@ -165,7 +166,7 @@ export function AssetInspector({
           <span className={statusChipClass}>{statusChipText}</span>
         </div>
         <span className="label-muted">
-          {formatDomainLabel(asset.domain_type)} | {asset.stage} stage
+          {formatDomainLabel(asset.domain_type)} | {asset.stage ? asset.stage.charAt(0).toUpperCase() + asset.stage.slice(1) : ""} stage
         </span>
       </div>
 
@@ -457,7 +458,7 @@ export function AssetInspector({
             {dispatchAction.citations.map((cit, idx) => (
               <div key={`${cit.doc_name}-${cit.page_number}-${idx}`} className="ruled-row">
                 <span className="label-muted">
-                  {cit.doc_name} (p. {cit.page_number}, {stripMarkdownFormatting(cit.section)})
+                  {humanizeSopDocName(cit.doc_name)} (p. {cit.page_number}, {stripMarkdownFormatting(cit.section)})
                 </span>
                 <p className="citation-excerpt">{stripMarkdownFormatting(cit.excerpt)}</p>
               </div>

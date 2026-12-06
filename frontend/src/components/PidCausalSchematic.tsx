@@ -1430,7 +1430,7 @@ export function PidCausalSchematic({
                     >
                       <td>{a.label}</td>
                       <td>{formatDomainLabel(a.domain_type)}</td>
-                      <td>{a.stage}</td>
+                      <td>{a.stage ? a.stage.charAt(0).toUpperCase() + a.stage.slice(1) : ""}</td>
                       <td className="measure">
                         {val.toFixed(2)} {a.unit}
                       </td>

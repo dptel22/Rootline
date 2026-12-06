@@ -448,7 +448,7 @@ export function ControlDock({
                             {act.citations.map((cit, cIdx) => (
                               <div key={`${cit.doc_name}-${cit.page_number}-${cIdx}`}>
                                 <span className="label-muted">
-                                  {cit.doc_name} page {cit.page_number} ({stripMarkdownFormatting(cit.section)})
+                                  {humanizeSopDocName(cit.doc_name)} page {cit.page_number} ({stripMarkdownFormatting(cit.section)})
                                 </span>
                                 <p className="citation-excerpt">
                                   {stripMarkdownFormatting(cit.excerpt)}

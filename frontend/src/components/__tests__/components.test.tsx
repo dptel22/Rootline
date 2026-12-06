@@ -408,7 +408,7 @@ describe("Option A UI Components", () => {
       />
     );
     expect(screen.getByText(/Restore Inlet Mixing PID setpoint/i)).toBeInTheDocument();
-    expect(screen.getByText(/multistage_line_sop\.md/i)).toBeInTheDocument();
+    expect(screen.getByText(/Multistage Line SOP/i)).toBeInTheDocument();
     expect(screen.getByText(/Root Cause Diagnosis/i)).toBeInTheDocument();
     expect(screen.queryByText(/Standard ML \(XGBoost \+ TreeSHAP\)/i)).not.toBeInTheDocument();
 

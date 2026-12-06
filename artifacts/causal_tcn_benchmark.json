@@ -60,7 +60,7 @@
       "roc_auc": 0.9124,
       "ece_calibrated": 0.0612,
       "healthy_far": 0.0684,
-      "inference_ms": 0.59,
+      "inference_ms": 0.42,
       "model_size_kb": 32.7
     }
   ]

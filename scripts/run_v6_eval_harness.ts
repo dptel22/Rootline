@@ -159,7 +159,7 @@ function main() {
     }
 
     const ragCits = report.dispatch_actions.reduce((acc, a) => acc + a.citations.length, 0);
-    const foilRelief = Number(Math.abs(report.joint_risk_reduction - report.correlation_foil.causal_relief_delta).toFixed(4));
+    const foilRelief = Number(report.correlation_foil.causal_relief_delta.toFixed(4));
 
     records.push({
       factory_id: `${sc.fid}@t${sc.tick}`,
