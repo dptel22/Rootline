@@ -17,6 +17,9 @@ export default defineConfig({
           if (normalized.includes("/node_modules/three/")) {
             return "three-vendor";
           }
+          if (normalized.includes("/node_modules/jspdf/")) {
+            return "pdf-vendor";
+          }
           if (
             normalized.includes("/node_modules/recharts/") ||
             normalized.includes("/node_modules/d3-") ||

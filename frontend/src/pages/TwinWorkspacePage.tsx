@@ -169,6 +169,7 @@ export function TwinWorkspacePage() {
 
   const [importOpen, setImportOpen] = useState(false);
   const [workOrderOpen, setWorkOrderOpen] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
   const {
     containerRef: workspaceRef,
     sizes: panelSizes,
@@ -1232,6 +1233,58 @@ export function TwinWorkspacePage() {
 
   const activeTimelinePoints = diagnosticTimelines[activeFactoryId] ?? [];
 
+  const handleDownloadReport = useCallback(async () => {
+    if (exportingPdf) return;
+    setExportingPdf(true);
+    try {
+      const { generateWorkspacePdfReport } = await import("../lib/pdfReport");
+      await generateWorkspacePdfReport({
+        enterprise,
+        activeView,
+        activeFactoryId,
+        manifest: activeManifest,
+        manifests,
+        factoryNames: factoryNamesMap,
+        report: activeReport,
+        enterpriseReport,
+        tick: activeTick,
+        overallRisk,
+        baselineRisk: activeBaselineRisk,
+        simulatedRisk: activeSimulatedRisk,
+        factoryRisks: liveFactoryRisks,
+        interventions: activeInterventions,
+        predictedState: activePredictedState,
+        demoMode,
+        telemetrySource: liveTick?.telemetry_source ?? "simulated_live",
+        tickIndex: currentTickNumber,
+      });
+    } catch {
+      setError("Unable to generate PDF report snapshot. Please retry.");
+    } finally {
+      setExportingPdf(false);
+    }
+  }, [
+    exportingPdf,
+    enterprise,
+    activeView,
+    activeFactoryId,
+    activeManifest,
+    manifests,
+    factoryNamesMap,
+    activeReport,
+    enterpriseReport,
+    activeTick,
+    overallRisk,
+    activeBaselineRisk,
+    activeSimulatedRisk,
+    liveFactoryRisks,
+    activeInterventions,
+    activePredictedState,
+    demoMode,
+    liveTick?.telemetry_source,
+    currentTickNumber,
+  ]);
+
   return (
     <div className="enterprise-room">
       {hudHidden && (
@@ -1349,6 +1402,25 @@ export function TwinWorkspacePage() {
                 </div>
               )}
             </div>
+            <button
+              type="button"
+              className="btn btn--sm"
+              onClick={() => void handleDownloadReport()}
+              disabled={exportingPdf || (!enterprise && !activeManifest)}
+              data-testid="topbar-download-report-btn"
+              title="Download a PDF snapshot of the current causal graph and simulation metrics"
+            >
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M8 2.2V10.2M8 10.2L4.8 7M8 10.2L11.2 7M2.6 12.8H13.4"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>{exportingPdf ? "Exporting…" : "Download Report"}</span>
+            </button>
             <button
               type="button"
               className="btn btn--sm"
